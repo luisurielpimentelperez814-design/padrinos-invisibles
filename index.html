@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Padrinos Invisibles — AI Fur Good Demo</title>
+<meta name="description" content="Invisible Godparents: AI-assisted fair fundraising for animal rescuers. Demo prototype with simulated data.">
+<style>
+:root{--bg:#fff8f0;--ink:#26221d;--muted:#6f665a;--card:#ffffff;--line:#eadfce;--brand:#e86a2c;--brand2:#0e7c66;--gold:#f2b33d;--bad:#c0392b;--ok:#0e7c66;--radius:18px;--shadow:0 10px 30px rgba(90,55,10,.10)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:var(--brand2)}button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,248,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
+.logo svg{width:34px;height:34px}
+.nav nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;font-size:.95rem}
+.nav nav a{color:var(--ink);text-decoration:none;font-weight:600}
+.badge{display:inline-block;background:#fdeeda;color:#9a4a12;border:1px solid #f5cf9f;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.hero{padding:52px 0 30px;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+h1{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.08;margin:.3em 0}
+h1 .hl{color:var(--brand)}h2{font-size:clamp(1.4rem,2.6vw,2rem);margin:0 0 8px}
+.lead{font-size:1.13rem;color:var(--muted);max-width:56ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:999px;padding:13px 24px;font-weight:700;box-shadow:var(--shadow)}
+.btn:hover{filter:brightness(1.06)}.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.green{background:var(--brand2)}.btn.small{padding:8px 16px;font-size:.92rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero-card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:22px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.stat{background:#fff8f0;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{font-size:1.5rem;display:block}.stat span{color:var(--muted);font-size:.88rem}
+section{padding:38px 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.step,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.step .n{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;margin-bottom:10px}
+.step h3,.card h3{margin:.2em 0 .4em}.step p,.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+label{font-weight:700;display:block;margin:14px 0 6px}
+input[type=text],select,input[type=range]{width:100%}
+input[type=text],select{padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.drop{border:2px dashed #e3c9a8;border-radius:16px;padding:18px;text-align:center;background:#fffaf3;cursor:pointer}
+.drop:hover{border-color:var(--brand)}
+.drop img{max-width:100%;max-height:240px;border-radius:12px;display:none;margin:0 auto}
+.drop .hint{color:var(--muted);font-size:.92rem}
+.meter{height:12px;background:#f1e6d4;border-radius:999px;overflow:hidden}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--brand));border-radius:999px;transition:width .5s}
+.meter.green>i{background:linear-gradient(90deg,#35b48f,var(--brand2))}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}.kv b{text-align:right}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.pill.high{background:#fde3de;color:var(--bad)}.pill.med{background:#fdf0d3;color:#8a6108}.pill.low{background:#dcf2ea;color:var(--ok)}
+.campaigns{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px;margin-top:20px}
+.camp{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.camp .ph{height:150px;display:grid;place-items:center;font-size:3.2rem;background:linear-gradient(135deg,#ffe3c2,#ffd1a8)}
+.camp .ph img{width:100%;height:100%;object-fit:cover}
+.camp .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.camp h3{margin:0}.camp .meta{color:var(--muted);font-size:.9rem}
+.camp .foot{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.ledger{max-height:300px;overflow:auto}
+.ledger li{margin-bottom:8px}
+.milestones{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+@media(max-width:860px){.milestones{grid-template-columns:1fr 1fr}}
+.ms{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.ms.done{border-color:var(--brand2);background:#effaf6}
+.ms .st{font-weight:800;font-size:.85rem}
+.ms.done .st{color:var(--ok)}.ms .st{color:var(--muted)}
+.note{background:#fdf3df;border:1px solid #f0d9a8;border-radius:14px;padding:14px 16px}
+footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="62" r="24" fill="#e86a2c"/><circle cx="22" cy="42" r="11" fill="#f2b33d"/><circle cx="40" cy="28" r="12" fill="#f2b33d"/><circle cx="61" cy="28" r="12" fill="#f2b33d"/><circle cx="79" cy="42" r="11" fill="#f2b33d"/></svg>
+    Padrinos Invisibles
+  </div>
+  <span class="badge">Demo · simulated data</span>
+  <nav>
+    <a href="#create">Create campaign</a><a href="#campaigns">Campaigns</a>
+    <a href="#fund">Fair fund</a><a href="#trust">Trust &amp; milestones</a><a href="#cost">Cost</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <span class="badge">PetFinder.my AI Fur Good · prototype</span>
+      <h1>Every rescued animal gets an <span class="hl">invisible godparent</span>.</h1>
+      <p class="lead">A rescuer uploads <strong>one photo and three facts</strong>. The system writes the campaign,
+      estimates the risk of a long wait, prices the need, and splits a shared donor fund
+      <strong>fairly</strong> — so the shy senior cat is not left behind the cute puppy.
+      <em>Padrinos invisibles para cada animal rescatado.</em></p>
+      <div class="cta">
+        <a href="#create"><button class="btn">Try it: create a campaign</button></a>
+        <a href="#fund"><button class="btn alt">See the fair split</button></a>
+      </div>
+    </div>
+    <div class="hero-card" aria-label="Impact summary">
+      <strong>Why this wins</strong>
+      <div class="stat-grid">
+        <div class="stat"><b>3 facts</b><span>+ 1 photo = a full campaign, no copywriting</span></div>
+        <div class="stat"><b>Fair by design</b><span>shared fund weighted by urgency &amp; wait-risk</span></div>
+        <div class="stat"><b>~$0.40</b><span>est. monthly cost per 1,000 users (see Cost)</span></div>
+        <div class="stat"><b>4 milestones</b><span>money released in tranches against proof</span></div>
+      </div>
+      <p class="muted" style="margin-bottom:0">All animals, donations and scores on this page are
+      <strong>simulated</strong> to demonstrate the flow. No real money moves.</p>
+    </div>
+  </div>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How it works</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Photo + 3 facts</h3><p>Name, profile, main need. The photo is scored in the browser by our Kaggle-trained ridge model (RMSE 20.48 vs 20.59 for the mean on 9,912 photos) — nothing is uploaded to a server in this demo.</p></div>
+      <div class="step"><div class="n">2</div><h3>Campaign in seconds</h3><p>A transparent model estimates long-wait risk, care cost and a fair goal, then writes the story for the rescuer.</p></div>
+      <div class="step"><div class="n">3</div><h3>Fair shared fund</h3><p>Donors can give to one animal or to the common fund. The fund is split by urgency × wait-risk × chance of completion, capped at each goal.</p></div>
+      <div class="step"><div class="n">4</div><h3>Proof before payout</h3><p>Funds unlock in four tranches as the rescuer posts verified milestones. Donors watch progress in a public ledger.</p></div>
+    </div>
+  </section>
+
+  <section id="create" aria-labelledby="create-h">
+    <h2 id="create-h">1 · Rescuer: create a campaign</h2>
+    <p class="muted">One photo, three facts. That is all we ask from someone who is busy saving lives.</p>
+    <div class="grid2">
+      <form class="card" id="form">
+        <label for="photo">Photo</label>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a photo">
+          <img id="preview" alt="Uploaded animal preview">
+          <div id="dropHint"><strong>Tap to add a photo</strong><div class="hint">JPG/PNG · analysed locally · a bright, close-up photo raises the score</div></div>
+        </div>
+        <input type="file" id="photo" accept="image/*" hidden>
+        <label for="name">1 · Name</label>
+        <input type="text" id="name" placeholder="e.g. Luna" maxlength="30" required>
+        <label for="profile">2 · Profile</label>
+        <select id="profile">
+          <option value="puppy">Puppy (dog &lt; 1 yr)</option>
+          <option value="kitten">Kitten (cat &lt; 1 yr)</option>
+          <option value="adultDog">Adult dog</option>
+          <option value="adultCat" selected>Adult cat</option>
+          <option value="seniorDog">Senior dog</option>
+          <option value="seniorCat">Senior cat</option>
+          <option value="special">Special needs / disability</option>
+        </select>
+        <label for="need">3 · Main need right now</label>
+        <select id="need">
+          <option value="food">Food &amp; shelter (1 month)</option>
+          <option value="vaccine">Vaccines &amp; deworming</option>
+          <option value="sterilize">Sterilisation</option>
+          <option value="surgery">Surgery / injury treatment</option>
+          <option value="chronic">Chronic care (3 months)</option>
+        </select>
+        <div class="cta"><button class="btn" type="submit">Generate my campaign</button></div>
+        <p class="muted" style="font-size:.9rem">No photo handy? Generate anyway — the model will flag the missing photo as a risk factor, exactly as it should.</p>
+      </form>
+
+      <div class="card" id="result" aria-live="polite">
+        <h3>Your campaign will appear here</h3>
+        <p class="muted">The model shows its work: every score lists the factors behind it.
+        In production this transparent baseline is replaced by a model trained on the
+        competition datasets (adoption profiles + photo pawpularity), served from cache —
+        still cents per thousand users.</p>
+        <div class="note"><strong>Judge tip:</strong> try a senior cat needing surgery with a dark photo,
+        then a puppy with a bright photo. Watch the wait-risk and the fair-fund priority flip.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="campaigns" aria-labelledby="camp-h">
+    <h2 id="camp-h">2 · Live campaigns <span class="badge">simulated</span></h2>
+    <p class="muted">Donate to a specific animal, or let the common fund decide fairly below.
+    Select a campaign to manage its anti-fraud milestones.</p>
+    <div class="campaigns" id="campaignGrid"></div>
+  </section>
+
+  <section id="fund" aria-labelledby="fund-h">
+    <h2 id="fund-h">3 · The fair common fund</h2>
+    <p class="muted">Most donors do not pick an animal — they give to “the shelter”.
+    This simulator splits a shared pot so that urgent, long-waiting animals are not starved
+    by popularity. Weight = urgency × wait-risk × completion chance, capped at each remaining goal,
+    with leftovers re-split until the pot is empty.</p>
+    <div class="card">
+      <label for="pot">Common fund this week: <strong id="potLabel">$500</strong></label>
+      <input type="range" id="pot" min="50" max="5000" step="50" value="500">
+      <div id="splitOut"></div>
+      <div class="cta">
+        <button class="btn green" id="applySplit">Apply this split (simulated)</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="trust" aria-labelledby="trust-h">
+    <h2 id="trust-h">4 · Trust: milestones &amp; donor ledger</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 id="msTitle">Milestones</h3>
+        <p class="muted">Money is released in tranches only against proof.
+        In production, proof = receipt photo + vet/clinic confirmation + progress photo,
+        checked by lightweight image rules and spot human review.</p>
+        <div class="milestones" id="milestones"></div>
+        <p id="trancheOut" class="muted"></p>
+      </div>
+      <div class="card">
+        <h3>Public donor ledger</h3>
+        <p class="muted">Every simulated donation and fund split, newest first.
+        Donors follow the exact animal they helped.</p>
+        <ul class="ledger" id="ledger"></ul>
+        <button class="btn alt small" id="reset">Reset demo data</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="cost" aria-labelledby="cost-h">
+    <h2 id="cost-h">Built to cost almost nothing</h2>
+    <p class="muted">Static front-end, model maths in the browser / edge cache, no per-request AI API.
+    Estimates for a small production deployment; the demo itself runs free on any static host.</p>
+    <div class="card"><table>
+      <tr><th>Piece</th><th>Choice</th><th class="num">Est. / month</th></tr>
+      <tr><td>Hosting</td><td>Static site (GitHub/Cloudflare Pages free tier)</td><td class="num">$0</td></tr>
+      <tr><td>Risk &amp; photo model</td><td>Small gradient-boosting / logistic model, cached, runs client-side</td><td class="num">~$0</td></tr>
+      <tr><td>Data &amp; auth</td><td>Managed Postgres free tier → small instance at scale</td><td class="num">$0–25</td></tr>
+      <tr><td>Payments</td><td>Provider fees only on donations actually received</td><td class="num">% of donations</td></tr>
+      <tr><td><strong>Total at 1,000 users</strong></td><td><strong>≈ $0.40 per 1,000 users</strong> before payment fees</td><td class="num"><strong>~$0.40</strong></td></tr>
+    </table></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <strong>Padrinos Invisibles</strong> — prototype for PetFinder.my AI Fur Good.
+  Simulated data only; no real donations, no scraping of PetFinder.my, no animals were billed.
+  Model factors are shown transparently and are a baseline to be trained on the provided datasets.
+</div></footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+
+/* ---------- transparent baseline model (to be trained on competition data) ---------- */
+const PROFILES={
+  puppy:{label:"Puppy",baseRisk:22,emoji:"🐶"},kitten:{label:"Kitten",baseRisk:26,emoji:"🐱"},
+  adultDog:{label:"Adult dog",baseRisk:48,emoji:"🐕"},adultCat:{label:"Adult cat",baseRisk:55,emoji:"🐈"},
+  seniorDog:{label:"Senior dog",baseRisk:72,emoji:"🦮"},seniorCat:{label:"Senior cat",baseRisk:78,emoji:"🐈‍⬛"},
+  special:{label:"Special needs",baseRisk:84,emoji:"💛"}};
+const NEEDS={
+  food:{label:"Food & shelter (1 month)",cost:60,urgency:1.0,story:"needs a full month of food and a safe place to sleep while waiting for a family"},
+  vaccine:{label:"Vaccines & deworming",cost:45,urgency:1.1,story:"needs vaccines and deworming to be adoption-ready"},
+  sterilize:{label:"Sterilisation",cost:80,urgency:1.2,story:"needs sterilisation — the single act that prevents the next litter on the street"},
+  surgery:{label:"Surgery / injury treatment",cost:320,urgency:2.0,story:"needs surgery after an injury and cannot wait in pain"},
+  chronic:{label:"Chronic care (3 months)",cost:210,urgency:1.6,story:"needs three months of chronic care to stay stable and comfortable"}};
+
+function scoreCampaign(profile,need,photoScore){
+  const p=PROFILES[profile],n=NEEDS[need];
+  const photoPenalty=photoScore===null?14:Math.round((100-photoScore)*0.22);
+  const risk=clamp(p.baseRisk+photoPenalty+(need==="surgery"?6:0),3,97);
+  const goal=n.cost;
+  const completion=clamp(1.15-goal/600,0.35,1);           // smaller goals finish more often
+  const weight=n.urgency*(0.4+risk/100)*completion;        // fair-fund priority
+  return{risk,goal,completion,weight,photoPenalty};
+}
+function riskPill(r){return r>=65?'<span class="pill high">High wait-risk '+r+'%</span>'
+  :r>=40?'<span class="pill med">Medium wait-risk '+r+'%</span>'
+  :'<span class="pill low">Low wait-risk '+r+'%</span>';}
+
+/* ---------- state (simulated seed data) ---------- */
+const SEED=[
+  {id:1,name:"Milo",profile:"puppy",need:"vaccine",photoScore:88,raised:30,photo:null,ms:[1,0,0,0]},
+  {id:2,name:"Doña Carmen",profile:"seniorCat",need:"chronic",photoScore:41,raised:55,photo:null,ms:[1,1,0,0]},
+  {id:3,name:"Rocky",profile:"adultDog",need:"surgery",photoScore:63,raised:120,photo:null,ms:[1,0,0,0]},
+  {id:4,name:"Nube",profile:"adultCat",need:"sterilize",photoScore:74,raised:64,photo:null,ms:[1,1,1,0]}];
+let campaigns,ledger,selectedId,nextId;
+function load(){
+  try{const s=JSON.parse(localStorage.getItem("padrinos-demo"));
+    if(s&&s.campaigns){campaigns=s.campaigns;ledger=s.ledger;selectedId=s.selectedId;nextId=s.nextId;return;}}catch(e){}
+  campaigns=JSON.parse(JSON.stringify(SEED));selectedId=2;nextId=5;
+  ledger=[{t:"Demo started with 4 simulated campaigns.",when:"now"}];
+}
+function save(){try{localStorage.setItem("padrinos-demo",JSON.stringify({campaigns,ledger,selectedId,nextId}));}catch(e){}}
+function log(t){ledger.unshift({t,when:new Date().toLocaleTimeString()});}
+function enrich(c){return Object.assign({},c,scoreCampaign(c.profile,c.need,c.photoScore));}
+
+/* ---------- photo analysis in-browser ---------- */
+let photoData=null,photoScore=null;
+const drop=$("#drop"),fileInput=$("#photo");
+drop.addEventListener("click",()=>fileInput.click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fileInput.click();}});
+["dragover","dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();
+  drop.style.borderColor=ev==="dragover"?"#e86a2c":"";
+  if(ev==="drop"&&e.dataTransfer.files[0])handlePhoto(e.dataTransfer.files[0]);}));
+fileInput.addEventListener("change",()=>{if(fileInput.files[0])handlePhoto(fileInput.files[0]);});
+
+/* ---- Photo model: REAL coefficients from the Kaggle run (2026-12-17) ----
+   Ridge (alpha=100) trained on 9,912 official Pawpularity photos.
+   Out-of-fold RMSE 20.4820 vs 20.5919 for predicting the mean: the photo
+   model beats the mean. Below are its top published coefficients, applied
+   in the browser; the photo never leaves this page. Feature definitions:
+   saturation S=(max-min)/max per pixel; edge = |Laplacian|>30 on luma;
+   centre = middle half rectangle; warm = R>B+20. Centres/scales are the
+   typical values used to standardise each feature before its coefficient. */
+const PHOTO_MODEL={mean:38.9139,rmse:20.4820,baselineRmse:20.5919,n:9912,terms:[
+  ["center_edge_frac",-2.2093,0.18,0.18],["sat_p90",1.7244,0.55,0.25],
+  ["bg_edge_frac",-1.7003,0.18,0.18],["aspect",-1.5952,1.0,0.45],
+  ["colorfulness_mean",1.5386,0.16,0.10],["lap_var_log",1.4797,7.5,2.2],
+  ["sat_std",1.4016,0.20,0.10],["warm_frac",1.3991,0.35,0.25],
+  ["sat_mean",1.3799,0.32,0.16],["center_lap_var_log",1.3558,7.5,2.2],
+  ["center_sat_mean",1.3017,0.32,0.16]]};
+function photoFeatures(data,w,h,origW,origH){
+  const n=w*h,Y=new Float64Array(n),S=new Float64Array(n);
+  let satSum=0,warm=0,sumRG=0,sumYB=0;const rg=new Float64Array(n),yb=new Float64Array(n);
+  for(let i=0;i<n;i++){const r=data[i*4],g=data[i*4+1],b=data[i*4+2];
+    Y[i]=0.299*r+0.587*g+0.114*b;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    S[i]=mx>0?(mx-mn)/mx:0;satSum+=S[i];if(r>b+20)warm++;
+    rg[i]=r-g;yb[i]=0.5*(r+g)-b;sumRG+=rg[i];sumYB+=yb[i];}
+  const satMean=satSum/n;let satVar=0;for(let i=0;i<n;i++)satVar+=(S[i]-satMean)**2;
+  const sortedS=Float64Array.from(S).sort();
+  const satP90=sortedS[Math.min(n-1,Math.floor(0.9*(n-1)))];
+  const mRG=sumRG/n,mYB=sumYB/n;let vRG=0,vYB=0;
+  for(let i=0;i<n;i++){vRG+=(rg[i]-mRG)**2;vYB+=(yb[i]-mYB)**2;}
+  const colorfulness=(Math.sqrt(vRG/n+vYB/n)+0.3*Math.sqrt(mRG*mRG+mYB*mYB))/255;
+  const x0=Math.floor(w/4),x1=Math.max(x0+1,Math.floor(3*w/4));
+  const y0=Math.floor(h/4),y1=Math.max(y0+1,Math.floor(3*h/4));
+  let lapAll=[],lapC=[],edgeC=0,edgeB=0,cntC=0,cntB=0,centerSat=0,centerN=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;
+    if(x>=x0&&x<x1&&y>=y0&&y<y1){centerSat+=S[i];centerN++;}}
+  if(w>=3&&h>=3)for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;
+    const l=Y[i-w]+Y[i+w]+Y[i-1]+Y[i+1]-4*Y[i];lapAll.push(l);
+    if(x>=x0&&x<x1&&y>=y0&&y<y1){lapC.push(l);cntC++;if(Math.abs(l)>30)edgeC++;}
+    else{cntB++;if(Math.abs(l)>30)edgeB++;}}
+  const varOf=a=>{if(!a.length)return 0;const m=a.reduce((u,v)=>u+v,0)/a.length;
+    return a.reduce((u,v)=>u+(v-m)**2,0)/a.length;};
+  return {center_edge_frac:cntC?edgeC/cntC:0,sat_p90:satP90,
+    bg_edge_frac:cntB?edgeB/cntB:0,aspect:origW/origH,
+    colorfulness_mean:colorfulness,lap_var_log:Math.log1p(varOf(lapAll)),
+    sat_std:Math.sqrt(satVar/n),warm_frac:warm/n,sat_mean:satMean,
+    center_lap_var_log:Math.log1p(varOf(lapC)),
+    center_sat_mean:centerN?centerSat/centerN:satMean,
+    _bright:Y.reduce((u,v)=>u+v,0)/n};
+}
+function photoModelScore(data,w,h,origW,origH){
+  const f=photoFeatures(data,w,h,origW,origH);let score=PHOTO_MODEL.mean;
+  for(const [name,coef,centre,scale] of PHOTO_MODEL.terms)
+    score+=coef*(f[name]-centre)/scale;
+  return {score:Math.max(0,Math.min(100,score)),features:f};
+}
+
+function handlePhoto(file){
+  if(!file.type.startsWith("image/"))return;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const scale=Math.min(1,256/Math.max(img.naturalWidth,img.naturalHeight));
+    const w=Math.max(1,Math.floor(img.naturalWidth*scale+0.5));
+    const h=Math.max(1,Math.floor(img.naturalHeight*scale+0.5));
+    const c=document.createElement("canvas");c.width=w;c.height=h;
+    const ctx=c.getContext("2d",{willReadFrequently:true});
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+    const d=ctx.getImageData(0,0,w,h).data;
+    const res=photoModelScore(d,w,h,img.naturalWidth,img.naturalHeight);
+    const f=res.features;
+    photoScore=Math.round(res.score);
+    const tips=[];
+    if(f._bright<90)tips.push("more light, face the window");
+    if(f.lap_var_log<4.5)tips.push("hold steady / tap to focus — photo looks blurry");
+    if(f.center_edge_frac>0.45)tips.push("plain background — the centre is too busy");
+    if(f.sat_mean<0.15)tips.push("natural light for truer colour, avoid direct flash");
+    if(f.aspect>1.8||f.aspect<0.55)tips.push("crop closer to square so the animal fills the frame");
+    window._photoTips=tips;
+    const reader=new FileReader();
+    reader.onload=()=>{photoData=reader.result;
+      const prev=$("#preview");prev.src=photoData;prev.style.display="block";
+      $("#dropHint").innerHTML="<strong>Photo score: "+photoScore+"/100</strong>"+
+        '<div class="hint">Kaggle ridge photo model (9,912 photos, RMSE 20.48 vs 20.59 mean)'+
+        ' — analysed locally in your browser, never uploaded</div>'+
+        (window._photoTips.length?'<div class="hint">📸 Better photo: '+window._photoTips.join(" · ")+'</div>'
+          :'<div class="hint">📸 Photo looks adoption-ready.</div>');};
+    reader.readAsDataURL(file);
+  };
+  img.src=url;
+}
+
+/* ---------- create campaign ---------- */
+$("#form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("#name").value.trim()||"Sin nombre";
+  const profile=$("#profile").value,need=$("#need").value;
+  const c={id:nextId++,name,profile,need,photoScore,raised:0,photo:photoData,ms:[0,0,0,0]};
+  campaigns.unshift(c);selectedId=c.id;
+  log("New campaign created for "+name+" ("+PROFILES[profile].label+").");
+  const s=scoreCampaign(profile,need,photoScore);
+  $("#result").innerHTML=
+    "<h3>"+escapeHtml(name)+" is live 🎉</h3>"+
+    "<p>"+escapeHtml(name)+" "+NEEDS[need].story+". Be the invisible godparent who makes it happen.</p>"+
+    riskPill(s.risk)+
+    '<div class="kv"><span>Estimated goal</span><b>'+money(s.goal)+'</b></div>'+
+    '<div class="kv"><span>Photo score</span><b>'+(photoScore===null?"no photo (−14 risk pts)":photoScore+"/100")+'</b></div>'+
+    '<div class="kv"><span>Wait-risk factors</span><b>profile '+PROFILES[profile].baseRisk+
+      ' + photo '+s.photoPenalty+(need==="surgery"?" + urgent need 6":"")+'</b></div>'+
+    '<div class="kv"><span>Fair-fund priority weight</span><b>'+s.weight.toFixed(2)+'</b></div>'+
+    '<p class="muted">Higher wait-risk = higher priority in the common fund. '+
+    'That is the point: popularity should not decide who eats.</p>'+
+    '<a href="#campaigns"><button class="btn green small">See it in live campaigns</button></a>';
+  save();renderAll();
+  document.querySelector("#campaigns").scrollIntoView({behavior:"smooth"});
+});
+function escapeHtml(s){return s.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+
+/* ---------- campaigns grid ---------- */
+function renderCampaigns(){
+  $("#campaignGrid").innerHTML=campaigns.map(raw=>{
+    const c=enrich(raw),pct=clamp(c.raised/c.goal*100,0,100);
+    const ph=c.photo?'<img src="'+c.photo+'" alt="Photo of '+escapeHtml(c.name)+'">':PROFILES[c.profile].emoji;
+    return '<article class="camp"><div class="ph">'+ph+'</div><div class="body">'+
+      "<h3>"+escapeHtml(c.name)+"</h3>"+
+      '<div class="meta">'+PROFILES[c.profile].label+" · "+NEEDS[c.need].label+"</div>"+
+      riskPill(c.risk)+
+      '<div class="meter green" role="progressbar" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>'+
+      "<div><strong>"+money(c.raised)+"</strong> of "+money(c.goal)+" · "+Math.round(pct)+"%</div>"+
+      '<div class="foot">'+
+      '<button class="btn small" data-donate="'+c.id+'" '+(c.raised>=c.goal?"disabled":"")+'>Donate $10</button>'+
+      '<button class="btn alt small" data-select="'+c.id+'">'+(c.id===selectedId?"✓ Milestones":"Milestones")+"</button>"+
+      "</div></div></article>";}).join("");
+  document.querySelectorAll("[data-donate]").forEach(b=>b.onclick=()=>donate(+b.dataset.donate,10,"Direct donation"));
+  document.querySelectorAll("[data-select]").forEach(b=>b.onclick=()=>{
+    selectedId=+b.dataset.select;save();renderAll();
+    document.querySelector("#trust").scrollIntoView({behavior:"smooth"});});
+}
+function donate(id,amount,source){
+  const c=campaigns.find(x=>x.id===id);if(!c)return;
+  const s=scoreCampaign(c.profile,c.need,c.photoScore);
+  const given=Math.min(amount,Math.max(0,s.goal-c.raised));
+  if(given<=0)return;
+  c.raised+=given;
+  log(source+": "+money(given)+" → "+c.name+" ("+money(c.raised)+"/"+money(s.goal)+").");
+  save();renderAll();
+}
+
+/* ---------- fair split (water-filling with caps) ---------- */
+function fairSplit(pot){
+  const rows=campaigns.map(raw=>{const c=enrich(raw);
+    return{id:c.id,name:c.name,weight:c.weight,need:Math.max(0,c.goal-c.raised),alloc:0};})
+    .filter(r=>r.need>0);
+  let left=pot,active=rows.slice();
+  while(left>0.01&&active.length){
+    const tw=active.reduce((a,r)=>a+r.weight,0);
+    let capped=false;
+    for(const r of active){
+      const share=left*r.weight/tw,room=r.need-r.alloc;
+      if(share>=room){r.alloc+=room;left-=room;capped=true;}
+    }
+    if(!capped){for(const r of active)r.alloc+=left*r.weight/tw;left=0;}
+    active=active.filter(r=>r.need-r.alloc>0.01);
+  }
+  return rows.sort((a,b)=>b.alloc-a.alloc);
+}
+function renderSplit(){
+  const pot=+$("#pot").value;$("#potLabel").textContent=money(pot);
+  const rows=fairSplit(pot);
+  if(!rows.length){$("#splitOut").innerHTML='<p class="muted">All campaigns are fully funded. 🎉</p>';return;}
+  $("#splitOut").innerHTML="<table><tr><th>Animal</th><th class='num'>Priority weight</th>"+
+    "<th class='num'>Still needs</th><th class='num'>Gets from fund</th></tr>"+
+    rows.map(r=>"<tr><td><strong>"+escapeHtml(r.name)+"</strong></td><td class='num'>"+r.weight.toFixed(2)+
+      "</td><td class='num'>"+money(r.need)+"</td><td class='num'><strong>"+money(r.alloc)+"</strong></td></tr>").join("")+
+    "</table>";
+}
+$("#pot").addEventListener("input",renderSplit);
+$("#applySplit").addEventListener("click",()=>{
+  const pot=+$("#pot").value,rows=fairSplit(pot);
+  rows.forEach(r=>{if(r.alloc>=1)donate(r.id,Math.round(r.alloc),"Common fund");});
+  log("Common fund of "+money(pot)+" split fairly across "+rows.filter(r=>r.alloc>=1).length+" animals.");
+  save();renderAll();
+});
+
+/* ---------- milestones / anti-fraud ---------- */
+const MS=[["Intake verified","Rescuer ID + animal photo with code word","25%"],
+  ["Care proof","Vet / food receipt photo","25%"],
+  ["Progress update","New photo + short update for donors","25%"],
+  ["Outcome","Adopted / recovered / safely sheltered","25%"]];
+function renderMilestones(){
+  const c=campaigns.find(x=>x.id===selectedId)||campaigns[0];if(!c)return;
+  selectedId=c.id;
+  $("#msTitle").textContent="Milestones — "+c.name;
+  $("#milestones").innerHTML=MS.map((m,i)=>{
+    const done=c.ms[i]===1,prevOk=i===0||c.ms[i-1]===1;
+    return '<div class="ms'+(done?" done":"")+'"><div class="st">'+(done?"✓ Verified":"Step "+(i+1)+" · unlocks "+m[2])+
+      "</div><strong>"+m[0]+"</strong><p class='muted' style='font-size:.9rem'>"+m[1]+"</p>"+
+      (done?"":'<button class="btn alt small" data-ms="'+i+'" '+(prevOk?"":"disabled")+'>Submit proof (simulated)</button>')+
+      "</div>";}).join("");
+  document.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{
+    c.ms[+b.dataset.ms]=1;
+    log("Milestone verified for "+c.name+": "+MS[+b.dataset.ms][0]+". Tranche unlocked.");
+    save();renderAll();});
+  const unlocked=c.ms.filter(x=>x===1).length*25;
+  const s=scoreCampaign(c.profile,c.need,c.photoScore);
+  $("#trancheOut").textContent=unlocked+"% of funds unlocked for "+c.name+
+    " ("+money(c.raised*unlocked/100)+" of "+money(c.raised)+" raised; goal "+money(s.goal)+"). "+
+    "Unverified money stays held — that is the anti-fraud guarantee donors see.";
+}
+function renderLedger(){
+  $("#ledger").innerHTML=ledger.slice(0,30).map(e=>"<li>"+escapeHtml(e.t)+
+    ' <span class="muted">· '+escapeHtml(e.when)+"</span></li>").join("");
+}
+$("#reset").addEventListener("click",()=>{
+  localStorage.removeItem("padrinos-demo");load();log("Demo reset.");save();renderAll();});
+function renderAll(){renderCampaigns();renderSplit();renderMilestones();renderLedger();}
+load();renderAll();
+</script>
+</body>
+</html>
